@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.2.6](https://github.com/intuit/oauth-jsclient/tree/4.2.6)
+#### Security
+- Replaced the `query-string` dependency with the built-in `URLSearchParams` to remove the
+  vulnerable `decode-uri-component` package (#218). The authorize URL keeps the same parameter
+  order and `%20` space encoding; callback parsing of `code`, `state` and `realmId` is unchanged.
+
 ## [4.2.5](https://github.com/intuit/oauth-jsclient/tree/4.2.5)
 #### Packaging
 - Added a `files` allowlist to `package.json` so the published tarball only contains
