@@ -9,6 +9,7 @@ const btoa = require('btoa');
 const jwt = require('jsonwebtoken');
 const getPem = require('rsa-pem-from-mod-exp');
 const os = require('os');
+const fs = require('fs');
 const version = require('../package.json');
 
 const OAuthError = require('../src/errors/OAuthError');
@@ -1809,6 +1810,38 @@ describe('Test OAuthClient constructor with logging', () => {
       redirectUri: 'http://localhost:8000/callback',
       logging: true,
     });
+    expect(client.logging).to.be.true;
+    expect(client.logger).to.not.be.null;
+  });
+
+  it('should initialize logger when the logs directory is created concurrently', () => {
+    const testSandbox = sinon.createSandbox();
+    const { existsSync } = fs;
+
+    if (!existsSync('./logs')) {
+      fs.mkdirSync('./logs');
+    }
+
+    testSandbox.stub(fs, 'existsSync').callsFake((target) => {
+      if (target === './logs') {
+        return false;
+      }
+      return existsSync(target);
+    });
+
+    let client;
+    try {
+      client = new OAuthClient({
+        clientId: 'testId',
+        clientSecret: 'testSecret',
+        environment: 'sandbox',
+        redirectUri: 'http://localhost:8000/callback',
+        logging: true,
+      });
+    } finally {
+      testSandbox.restore();
+    }
+
     expect(client.logging).to.be.true;
     expect(client.logger).to.not.be.null;
   });

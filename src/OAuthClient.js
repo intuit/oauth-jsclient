@@ -73,8 +73,12 @@ function OAuthClient(config) {
 
   if (this.logging) {
     const dir = './logs';
-    if (!fs.existsSync(dir)) {
+    try {
       fs.mkdirSync(dir);
+    } catch (err) {
+      if (err.code !== 'EEXIST') {
+        throw err;
+      }
     }
     this.logger = winston.createLogger({
       level: 'info',
